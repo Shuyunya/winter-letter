@@ -119,9 +119,15 @@ body.riding #stage,body.riding #world{height:var(--nt)}
 #barStation{font:14px var(--serif);letter-spacing:.13em;text-shadow:0 1px 5px #000;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
 #night[data-step=start] #barStation{visibility:hidden}
 /* Keep the music control usable while the artwork loads. */
-body.nightLoading #night > :not(#tripBar),body.nightLoading #switchTree,body.nightLoading #tuneStory{display:none}
+#load{background:radial-gradient(ellipse at 50% 45%,#0a2a42,#03152c 38%,#020919 80%)}
+#load b{position:relative;line-height:1.4;letter-spacing:0;text-shadow:0 0 18px #ffcc77b3}
+#load b:before,#load b:after{content:"";position:absolute;top:50%;width:52px;height:1px;background:linear-gradient(90deg,transparent,#ffc97b88)}
+#load b:before{right:calc(100% + 9px)}
+#load b:after{left:calc(100% + 9px);transform:scaleX(-1)}
+#load.ready{transition-duration:.34s;visibility:hidden;transition-property:opacity,visibility}
+body.nightLoading #night > :not(#tripBar),body.nightLoading #tripView,body.nightLoading #tuneStory{display:none}
 body.nightLoading #tripBar{justify-content:flex-end}
-#tripActions{display:flex;align-items:center;gap:9px}
+#tripView,#tripActions{display:flex;align-items:center;gap:9px}
 #night #tripMusic{min-width:44px;height:44px;border-radius:28px;border-color:#f5d69d77;color:#ffe4ae;background:#04152da6}
 #tripMusicText{font-size:14px;letter-spacing:.06em}
 #night[data-step=start] #tripMusic{padding:0 16px 0 13px;gap:9px}
@@ -130,12 +136,16 @@ body.nightLoading #tripBar{justify-content:flex-end}
 #tripMusic[aria-pressed=true] svg{animation:music 2.8s ease-in-out infinite}
 @media(max-width:385px){
  #night[data-step=chat] #barStation{position:static;transform:none;font-size:12px;letter-spacing:.06em}
- #tripActions{gap:6px}
+ #tripView,#tripActions{gap:6px}
+}
+@media(max-width:345px){
+ #night[data-step=start] #tripMusic{padding:0 10px;gap:5px}
+ #tripMusicText{font-size:12px}
 }
 #night .gold{color:#412314;background:linear-gradient(115deg,#fff1cf,#edc288 65%,#ffdc9b);box-shadow:inset 0 1px 2px #ffffffe3,0 6px 28px #150b0938;border-radius:40px;padding:0 26px;min-height:48px;font-weight:600;letter-spacing:.1em;font-size:15px;gap:9px}
 #night .gold:enabled:hover{filter:brightness(1.1)}
 #night .glass{background-color:#04152d91}
-#overture{position:absolute;top:16%;left:50%;width:100%;transform:translateX(-50%);color:var(--ivory);text-shadow:0 2px 10px #081125;animation:openNight 1.15s both}
+#overture{position:absolute;top:16%;left:50%;width:100%;transform:translateX(-50%);color:var(--ivory);text-shadow:0 2px 10px #081125}
 #overture h1{font:normal clamp(33px,9vw,64px)/1.4 var(--serif);letter-spacing:.12em;margin:13px 0 9px .12em;text-shadow:0 0 24px #ffc67e8c,0 3px 9px #091326}
 .eyeline{font:12px/1.7 Georgia,var(--serif);letter-spacing:.21em;color:#ffe6b3;display:flex;align-items:center;justify-content:center;gap:12px}
 .eyeline i{width:44px;height:1px;background:linear-gradient(90deg,transparent,#ffdb9c);position:relative}
@@ -146,7 +156,10 @@ body.nightLoading #tripBar{justify-content:flex-end}
 #knock{font:clamp(17px,2.45vh,22px)/1.6 var(--serif);margin:0 0 12px;letter-spacing:.07em;text-shadow:0 1px 6px #000,0 0 12px #020619}
 #justTree,#endTree,.prevNight{font-size:13px;color:#e4edf8;text-shadow:0 1px 3px #000}
 .pop{animation:popIn .45s both}
-@keyframes openNight{from{opacity:0;filter:blur(6px)}}
+#skipOpening{position:absolute;bottom:max(5%,var(--foot));right:50%;margin-right:-64px;width:128px;font-size:13px;letter-spacing:.14em;color:var(--ivory);text-shadow:0 1px 6px #000}
+#skipOpening svg{height:16px;width:16px;color:var(--gold)}
+#night.opening #overture{opacity:var(--arrival-title,0);transform:translate(-50%,var(--arrival-y,12px))}
+#night.opening #startLine{opacity:var(--arrival-actions,0);transform:translateY(var(--actions-y,10px))}
 @keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.99)}}
 #players{display:block;width:100%;height:auto}
 #cast{position:absolute;left:50%;width:min(88vw,47vh,440px);bottom:var(--shelf,29%);transform:translate(-50%,0);pointer-events:none;transition:bottom .32s,width .45s,opacity .4s;filter:drop-shadow(0 9px 15px #0013267a)}
@@ -285,7 +298,10 @@ body.nightLoading #tripBar{justify-content:flex-end}
 <button id="backStory" class="glass" hidden>回到圣诞专列</button>
 <div id="night" data-step="start">
   <div id="tripBar">
-    <button class="circle glass" id="switchTree" title="看圣诞树" aria-label="看圣诞树"><svg viewBox="0 0 24 24"><path d="m12 2-6 8h3l-5 6h4l-5 4h18l-5-4h4l-5-6h3Z M12 20v3"/></svg></button>
+    <div id="tripView">
+      <button class="circle glass" id="switchTree" title="看圣诞树" aria-label="看圣诞树"><svg viewBox="0 0 24 24"><path d="m12 2-6 8h3l-5 6h4l-5 4h18l-5-4h4l-5-6h3Z M12 20v3"/></svg></button>
+      <button class="circle glass" id="replayOpening" type="button" title="重播入场动画" aria-label="重播入场动画" hidden><svg aria-hidden="true"><use href="#i-replay"/></svg></button>
+    </div>
     <span id="barStation">极 光 来 信</span>
     <div id="tripActions">
       <button type="button" id="tripMusic" class="glass" aria-label="播放音乐" title="播放音乐" aria-pressed="false" hidden>
@@ -294,12 +310,13 @@ body.nightLoading #tripBar{justify-content:flex-end}
       <button id="tuneStory" class="circle glass" aria-label="定制圣诞树" title="定制圣诞树"><svg><use href="#i-tune"/></svg></button>
     </div>
   </div>
+  <button id="skipOpening" type="button" hidden>跳过开场<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>
   <div id="overture">
     <div class="eyeline"><i></i> THE NOËL EXPRESS <i></i></div>
     <h1>今晚，听你的</h1>
     <div id="littleName">极光湖畔 · 圣诞特快</div>
   </div>
-  <div id="startLine" class="pop">
+  <div id="startLine">
     <p id="knock">“能帮我掀一下盖子吗？<br>我倒了三次车了……”</p>
     <button class="gold" id="unwrap"><svg viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 7h20v4H2zM12 7v14M12 7C3 8 4 0 9 3L12 7C21 8 20 0 15 3Z"/></svg>拆开礼盒</button>
     <button id="justTree">先看看圣诞树</button>
@@ -1051,6 +1068,146 @@ function winter(canvas, makeCanvas, art, cfg) {
     }
     b.restore()
   }
+  // A shooting star divides into two pen strokes. They meet over the lake
+  // before a single star drops onto the ribbon. All units use the scene camera.
+  const arrivalDust=(()=>{
+    const r=rand(241225);
+    return Array.from({length:420},()=>[r(),r(),r(),r(),r(),r()]);
+  })();
+  function drawArrival(s,t,h){
+    const d=.269*h, y0=B-.604*d, cx=C, r=min(180,W*.288);
+    const hit=2.37, age=s-hit, fade=1-S(2.45,3.04,s);
+    const count=quality===0?88:148;
+    const cubic=(a,b,c,d,v)=>{
+      const j=1-v;
+      return j*j*j*a+3*j*v*(j*b+v*c)+v*v*v*d;
+    };
+    function curve(v,side){
+      const q=2*v;
+      const x=q<=1?cubic(0,.19,1,1,q):cubic(1,1,.35,0,q-1);
+      const y=q<=1?cubic(0,-.24,-.62,-1.12,q):cubic(-1.12,-1.73,-1.92,-1.36,q-1);
+      return [cx+side*x*r,y0+y*r];
+    }
+    function fly(v){
+      const w=min(W,1820);
+      return [C+w*cubic(-.535,-.23,.14,0,v),cubic(145,180,y0+126,y0,v)];
+    }
+    function fall(v){
+      return [C+r*.124*sin(v*TAU)*sin(v*PI)+v*d*.067,y0-r*1.36*(1-v)];
+    }
+    function star(x,y,size,rot,alpha){
+      if(alpha<=0)return;
+      a.save();a.translate(x,y);a.rotate(rot);
+      a.globalAlpha=.58*alpha;stamp(a,hot,0,0,size*3.3);
+      a.globalAlpha=alpha;stamp(a,topStar,0,0,size);
+      a.globalAlpha=alpha*.7;stamp(a,shine,0,0,size*.93);
+      a.restore();
+    }
+    // Three braided strands, plus larger glints that lag behind the moving tip.
+    function stroke(point,from,to,alpha,spread){
+      if(alpha<.001||to<=from)return;
+      const n=max(3,Math.ceil(count*(to-from)));
+      const pts=[];
+      for(let i=0;i<=n;i++)pts.push(point(mix(from,to,i/n)));
+      a.lineCap='round';
+      for(let k=0;k<3;k++){
+        a.beginPath();
+        for(let i=0;i<=n;i++){
+          const [x,y]=pts[i],v=i/n,j=mix(from,to,v);
+          const off=k?sin(PI*v)*spread*(k===1?1:-1):0;
+          a.lineTo(x+off*sin(j*16+2.1*s),y+off*cos(j*16+2.1*s));
+        }
+        a.lineWidth=k?.87:1.75;
+        a.strokeStyle=rgba(k===2?'255,153,129':k===1?'163,223,255':'255,211,133',alpha*(k?.60:.97));
+        a.stroke();
+      }
+      for(let i=0;i<=n;i++){
+        const [x,y]=pts[i],v=i/n;
+        const [p,q,l,j,k]=arrivalDust[floor(mix(from,to,v)*count)];
+        const phase=TAU*l+s*(1.7+k);
+        const bright=.5+.5*sin(phase);
+        const drift=(1-v)*spread;
+        a.globalAlpha=alpha*(.16+.29*bright);
+        stamp(a,hot,x,y,16+14*k);
+        a.globalAlpha=alpha*(.51+.49*bright);
+        stamp(a,j>.8?cool:ember,x+(p-.5)*drift*3,y+(q-.5)*drift*4,5+15*j*j);
+        if(l>.87) stamp(a,shine,x+sin(phase)*spread*.56,y+cos(phase)*spread*.53,6+19*bright);
+      }
+    }
+    // Bring the same parcel layer and its fractured reflection up from the bow.
+    function unwrapLight(){
+      const v=sat(age/.82);
+      const z=1-pow(1-v,4)*cos(v*TAU);
+      b.setTransform(D,0,0,D,0,0);b.clearRect(0,0,1024,830);b.save();
+      b.translate(512,y0);b.rotate(-.19*(1-v)**3*cos(v*7));b.scale(z,z);b.translate(-512,-y0);
+      sceneFloor(t,h,0,0);parcels(t,h,0);b.restore();
+      mirror(t,h,0,S(0,.42,age));
+      a.drawImage(layer,C-512,0,1024,830);
+    }
+    a.save();
+    a.fillStyle=rgba('1,7,23',.57*(1-S(0,2.62,s)));a.fillRect(0,0,W,900);
+    if(age>0)unwrapLight();
+    a.globalCompositeOperation='lighter';
+    const approach=sat((s-.06)/.82);
+    const u=sat((s-.88)/1.12);
+    const v=.24*u+.76*ease(u);
+    const drop=S(2.03,hit,s);
+    const energy=S(.19,.8,s)*(1-S(2.35,3.12,s));
+    if(energy>0){
+      a.globalAlpha=.2*energy;stamp(a,ice,C,y0-.9*r,4.6*r,3.35*r);
+      a.globalAlpha=.29*energy;stamp(a,hot,C,y0,2*r,.55*r);
+      // Broken lines of reflected light below the far shore.
+      for(let j=0;j<68;j++){
+        const [f,p,q,k,l]=arrivalDust[j];
+        const xx=C+(p-.5)*r*(.5+f)+sin(t*2+36*f)*10;
+        a.globalAlpha=energy*(1-f)*(.15+.38*sin(k*31+s*3)**2);
+        stamp(a,hot,xx,land+9+f*158,12+q*59,1.5+3*l);
+      }
+    }
+    if(s<1.22){
+      const shineIn=S(.06,.25,s)*(1-S(.79,1.22,s));
+      a.globalAlpha=1;
+      stroke(fly,max(0,(s-.44)/.82),approach,shineIn,11);
+      star(...fly(approach),43+20*approach,s*3,shineIn);
+    }
+    if(v>0&&fade>0){
+      for(const side of [-1,1]){
+        a.globalAlpha=1;
+        stroke(j=>curve(j,side),0,v,fade,7.8);
+        star(...curve(v,side),39+6*sin(s*5),side*(v-1)*3.8,S(0,.09,u)*(1-S(1.89,2.04,s)));
+      }
+      const x=C+d*.067;
+      a.globalAlpha=.74*fade;
+      stamp(a,shine,C,y0,56);
+      // A short glitter wake leaves the inside of the heart open.
+      if(drop>0&&age<.12){
+        for(let i=1;i<=16;i++){
+          const f=i/16, q=drop-.27*f;
+          if(q<=0)break;
+          const [x,y]=fall(q);
+          a.globalAlpha=.73*(1-f)*(1-S(hit,hit+.12,s));
+          stamp(a,i%5===0?shine:ember,x+sin(i*12.34)*f*13,y,11-5*f);
+        }
+      }
+      star(...fall(drop),49+12*drop,drop*1.26,S(1.91,2.03,s)*(1-S(hit,hit+.14,s)));
+      const flash=S(2.27,2.4,s)*(1-S(2.4,2.86,s));
+      a.globalAlpha=flash*.78;stamp(a,hot,x,y0,2.43*r,1.7*r);
+      a.globalAlpha=flash;stamp(a,shine,x,y0,1.17*r);stamp(a,pebble,x,y0,2*r,3);
+    }
+    if(age>0&&age<1.23){
+      // Glitter expands from the knot with drag and gravity, then extinguishes.
+      for(let i=0;i<(quality===0?80:166);i++){
+        const [f,l,k,ph,z,w]=arrivalDust[i+180];
+        const life=age-ph*.1;if(life<=0)continue;
+        const reach=r*(.22+1.09*l)*(1-Math.exp(-4.2*life));
+        const x=C+d*.067+reach*cos(f*TAU),y=y0+reach*sin(f*TAU)*.82+life*(life*130-32);
+        a.globalAlpha=(1-S(.1,.51+z*.62,life))*(.5+.5*sin(w*29+life*8)**2);
+        stamp(a,k>.86?snowShine:k>.76?shine:ember,x,y,5+pow(z,3)*19);
+      }
+    }
+    a.restore();
+  }
+
   function render(st){
     const {time:t,play,turn=0,burst=0,zoom=1,album=0,orbit=0,focus=-1}=st;
     const tallText=(cfg.name||st.avatar?1:0)+(cfg.wish?.length>20?1:0);
@@ -1067,7 +1224,13 @@ function winter(canvas, makeCanvas, art, cfg) {
     prepare();let h=L*zoom;
     makeCards(st.photos);hits.length=0;
     a.globalAlpha=1;a.globalCompositeOperation='source-over';a.drawImage(base,0,0,W,H);
-    atmosphere(t);if(st.ride==='start'){a.fillStyle='#03153448';a.fillRect(0,0,W,900)}
+    atmosphere(t);
+    if(st.ride==='start'){
+      a.fillStyle='#03153448';a.fillRect(0,0,W,900);
+      if(st.intro!=null){
+        drawArrival(st.intro,t,h);snowfall(st.snowTime??t);return hits;
+      }
+    }
     if(cfg.sky!==false){
       const ph=play%22;
       firework(W*(wide?.663:.786),wide?241:324,ph-3.75,wide?.91:.58,0);
@@ -1822,8 +1985,8 @@ async function requestLine(invite,text,prior,s,cue,ctl){
     renderTimer=requestAnimationFrame(tick);
     const interval=now-last,limit=hasReduced&&!down&&st.play>6?24:(level===0?30:60);
     if(last&&interval<1000/limit-1.1)return;
-    const dt=last?Math.min(.16,interval/1000):.001;last=now;
-    st.time+=dt;if(st.ride!=='start')st.play+=dt;nightTick(dt);
+    const elapsed=last?interval/1000:.001,dt=Math.min(.16,elapsed);last=now;
+    st.time+=dt;if(st.ride!=='start')st.play+=dt;nightTick(dt,elapsed);
     if(!st.ride&&firstHints&&st.play>=4.9){firstHints=false;tip('拖动旋转  ·  长按变爱心  ·  点夜空放烟花',5200)}
     if(!down&&st.focus<0){
       if(showPhotos)st.orbit+=dt*(vel-(hasReduced?0:.28));
@@ -2139,10 +2302,43 @@ async function requestLine(invite,text,prior,s,cue,ctl){
   for(let ev of ['resize','orientationchange'])window.addEventListener(ev,()=>requestAnimationFrame(fixView));
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(fixView).observe(chat);
   words.onblur=words.onfocus=()=>requestAnimationFrame(fixView);
+  // The opening has a separate clock so replays don't reset the train, music or chat.
+  function introProgress(t){
+    function fade(a,b){const v=clamp((t-a)/(b-a),0,1);return v*v*(3-2*v)}
+    return {title:fade(2.53,3.32),controls:fade(2.98,3.6),u:clamp(t/3.6,0,1)}
+  }
+  function endOpening(){
+    st.intro=undefined;
+    night.classList.remove('opening');
+    $('skipOpening').hidden=true;
+    $('replayOpening').hidden=hasReduced||st.ride!=='start';
+    if(st.ride==='start')$('startLine').hidden=$('giftHit').hidden=false;
+    for(const k of ['--arrival-title','--arrival-y','--arrival-actions','--actions-y']) night.style.removeProperty(k);
+  }
+  function advanceOpening(t){
+    const {title,controls,u}=introProgress(t);
+    if(u>=1){endOpening();return}
+    st.intro=t;
+    night.style.setProperty('--arrival-title',String(title));
+    night.style.setProperty('--arrival-y',12*(1-title)+'px');
+    night.style.setProperty('--arrival-actions',String(controls));
+    night.style.setProperty('--actions-y',10*(1-controls)+'px');
+    $('skipOpening').hidden=controls>0;
+    $('startLine').hidden=controls===0;
+    $('giftHit').hidden=t<2.75;
+  }
+  function launchOpening(){
+    if(st.ride!=='start'||hasReduced)return;
+    $('replayOpening').hidden=true;
+    night.classList.add('opening');advanceOpening(0);
+  }
+  $('skipOpening').onclick=()=>{endOpening();draw()};
+  $('replayOpening').onclick=()=>{launchOpening();draw()};
   const views={start:['overture','startLine','giftHit'],boarding:['cast','chatPane'],chat:['cast','chatPane'],consent:['consent'],window:['secret'],letter:['notePage'],ticket:['ticketPage'],end:['finale'],image:['keepsake']};
   function showNight(kind){
     if(st.ride==='chat'&&kind!=='chat')cancelLive();
     st.ride=kind;night.dataset.step=kind;
+    endOpening();
     for(let id of gameLayers)$(id).hidden=!views[kind].includes(id);
     $('conversation').hidden=kind!=='chat';$('chatGo').hidden=kind!=='boarding';
     $('barStation').textContent=kind==='chat'?names[story.place]+' · 圣诞专列':'极 光 来 信';
@@ -2155,9 +2351,12 @@ async function requestLine(invite,text,prior,s,cue,ctl){
     $('chatMode').textContent=wait?'等待回复 · 切回本机':live?'DeepSeek · 切换':nightInvitation&&st.ride==='chat'?'本机互动 · 切换':'本机互动';
     $('chatMode').style.color=live?'#f7dbae':'';
   }
-  function nightTick(dt){
+  function nightTick(dt,elapsed){
     if(!st.ride)return;
-    if(st.ride==='start'){st.play=0;st.turn=0}
+    if(st.ride==='start'){
+      st.play=0;st.turn=0;
+      if(st.intro!=null)advanceOpening(st.intro+elapsed);
+    }
     st.snowTime=(st.snowTime||0)+dt*(story.snow===-1?-1:1);
     holding=st.time<heartUntil||!!pressStarted;
     if(cast.hidden||st.time-readyCast<1/28)return;
@@ -2167,29 +2366,32 @@ async function requestLine(invite,text,prior,s,cue,ctl){
     let mode=st.ride==='boarding'?'train':story.item?'shop':'solo';
     drawPlayers(g,hasReduced?0:st.time,{...story,mode,moon:story.place==='moon',run:st.play<3.25});
   }
-  function resetTrip(){
+  function resetTrip(arrive=true){
     cancelLive();cancelSeal();release();album(false);stopVideo();firstHints=false;
     st.play=0;st.burst=st.album=0;st.rockets=[];st.zoom=zoom=1;heartUntil=0;
     story=beginScene();originSet={palette:cfg.palette,scene:cfg.scene,snow:cfg.snow};
     review=[];promptNo=0;userHistory=[];returning=false;words.value='';cast.className='';
     $('backStory').hidden=true;document.body.classList.add('riding');
-    night.hidden=false;nightSync();showNight('start');modeName();resize();
+    night.hidden=false;nightSync();showNight('start');modeName();
+    if(arrive)launchOpening();
+    resize();
   }
   function treeMode(){
     if(!st.ride)return;cancelLive();cancelSeal();release();heartUntil=0;
-    night.hidden=true;st.ride='';document.body.classList.remove('riding');
+    night.hidden=true;st.ride='';endOpening();document.body.classList.remove('riding');
     st.play=6;st.burst=0;st.snowTime=undefined;firstHints=true;$('backStory').hidden=false;resize();
   }
   function nightEscape(){
-    if(st.ride==='image')showNight('end');
+    if(st.intro!=null){endOpening();draw()}
+    else if(st.ride==='image')showNight('end');
     else if(st.ride==='consent')$('useLocal').click();
     else if(['ticket','letter','window'].includes(st.ride))backToChat();
     else if(document.activeElement===words)words.blur();
     else treeMode();
   }
-  $('backStory').onclick=resetTrip;
+  $('backStory').onclick=()=>resetTrip(false);
   for(let id of ['justTree','switchTree','endTree'])$(id).onclick=treeMode;
-  $('tuneStory').onclick=()=>{words.blur();openPanel()};
+  $('tuneStory').onclick=()=>{if(st.intro!=null)endOpening();words.blur();openPanel()};
   function board(){
     if(st.ride!=='start')return;
     st.play=hasReduced?5:.01;showNight('boarding');
